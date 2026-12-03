@@ -1,30 +1,28 @@
 import { type ReactNode, useEffect, useState } from 'react';
-import { getJson } from '../api/client.js';
 
 type Props<T> = {
   title: string;
   description: string;
-  path: string;
-  select: (body: unknown) => T[] | undefined;
+  load: () => Promise<T[]>;
   emptyText: string;
   renderItem: (item: T) => ReactNode;
 };
 
 type LoadState<T> = { status: 'loading' } | { status: 'error'; message: string } | { status: 'success'; items: T[] };
 
-export function CapabilityCard<T>({ title, description, path, select, emptyText, renderItem }: Props<T>) {
+export function CapabilityCard<T>({ title, description, load, emptyText, renderItem }: Props<T>) {
   const [state, setState] = useState<LoadState<T>>({ status: 'loading' });
 
   useEffect(() => {
     let active = true;
     setState({ status: 'loading' });
-    getJson<unknown>(path)
-      .then((body) => active && setState({ status: 'success', items: select(body) ?? [] }))
+    load()
+      .then((items) => active && setState({ status: 'success', items }))
       .catch((error: unknown) => active && setState({ status: 'error', message: error instanceof Error ? error.message : 'Unknown error' }));
     return () => {
       active = false;
     };
-  }, [path, select]);
+  }, [load]);
 
   return (
     <section className="card h-100">
