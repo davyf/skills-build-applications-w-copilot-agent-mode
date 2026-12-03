@@ -30,13 +30,13 @@ OctoFit Tracker is a three-tier application for a school fitness program. The st
 
 Record your plan here before editing code.
 
-- Presentation tier decision:
-- Logic tier decision:
-- Data tier decision:
-- Activity tracking approach:
-- Team management approach:
-- Leaderboard approach:
-- Workout suggestions approach:
+- Presentation tier decision: Use React pages and the shared API client to render data and show accessible loading, empty, and error states.
+- Logic tier decision: Use Express routes and services to validate requests and implement API behavior.
+- Data tier decision: Use Mongoose models to enforce required fields and relationships, and keep seed data valid.
+- Activity tracking approach: Validate input and confirm the user and team exist before saving the activity with computed points and a timestamp.
+- Team management approach: Create and list teams with their name, mascot, and members; return 400 when the name is missing.
+- Leaderboard approach: Sum activity points by team, sort highest first, and assign ranks starting at 1.
+- Workout suggestions approach: Look up the user by email and use recent activity or their goal to rank suggestions and explain the first match. Return 404 for an unknown user.
 
 ## Test plan
 
@@ -47,3 +47,9 @@ Record the commands you run and what each failure means.
 - Frontend command: `npm test --prefix octofit-tracker/frontend`
 - Backend build command: `npm run build --prefix octofit-tracker/backend`
 - Frontend build command: `npm run build --prefix octofit-tracker/frontend`
+
+Baseline results:
+- Data: 4 of 5 failed. Required-field validation is missing from the user, team, activity, and workout models.
+- API: 4 of 4 failed. Invalid activity and team requests returned 501 instead of 400, the leaderboard was empty, and workout suggestions didn’t match the user.
+- Frontend: 15 of 15 failed. API content rendering, the user-specific suggestion request, and loading, empty, and accessible error states failed.
+- Builds: Not run during the baseline.
